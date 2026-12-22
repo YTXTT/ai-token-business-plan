@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6组48卡规模化财务与人力成本决策看板 · 浙江混合算力方案</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          },
+          colors: {
+            bg: '#0B0E14',
+            card: '#131822',
+            card2: '#1A2232',
+            line: '#263146'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0B0E14;
+      color: #F8FAFC;
+      -webkit-font-smoothing: antialiased;
+    }
+    .panel {
+      background: #131822;
+      border: 1px solid #263146;
+      border-radius: 16px;
+    }
+    .num {
+      font-variant-numeric: tabular-nums;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #263146;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #10B981;
+      border: 2px solid #0B0E14;
+      cursor: pointer;
+    }
+    .pill-active {
+      background: #2563EB;
+      color: #FFFFFF;
+      border-color: #3B82F6;
+    }
+    .gpu-active {
+      border-color: #10B981 !important;
+      background: rgba(16, 185, 129, 0.10) !important;
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35);
+    }
+    .table-scroll::-webkit-scrollbar { height: 6px; }
+    .table-scroll::-webkit-scrollbar-track { background: #0B0E14; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #263146; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur-md">
+    <!-- Top Contact Strip -->
+    <div class="border-b border-line/60 bg-card/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-sm">
+        <span class="text-slate-300 font-medium hidden sm:inline">商务合作与算力方案咨询</span>
+        <div class="flex flex-wrap items-center gap-2.5 ml-auto">
+          <button type="button" class="copy-wechat-btn inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 hover:bg-emerald-500/25 hover:text-emerald-100 transition-colors text-sm font-medium cursor-pointer" data-wechat="7666000" title="点击复制微信号 7666000">
+            <i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i>
+            <span>微信 <strong class="num text-base font-bold text-white tracking-wide">7666000</strong></span>
+            <span class="copy-hint text-xs text-emerald-300/90">（点击复制）</span>
+          </button>
+          <a href="tel:13456777577" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-500/15 border border-blue-500/35 text-blue-300 hover:bg-blue-500/25 hover:text-blue-100 transition-colors text-sm font-medium" title="点击拨打联系电话 13456777577">
+            <i data-lucide="phone" class="w-4 h-4 shrink-0"></i>
+            <span>联系电话 <strong class="num text-base font-bold text-white tracking-wide">13456777577</strong></span>
+            <span class="text-xs text-blue-300/90">（点击拨打）</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+          <i data-lucide="server" class="w-5 h-5 text-emerald-400"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
+            6 组 48 卡规模化财务与人力决策看板（含杭州办公场地）
+          </h1>
+          <p class="text-xs text-slate-400">
+            2026年12月浙江合规口径 · 1 运维 + 2 销售阶梯提成（12%/6%/1%/15%）+ ¥5,000/月办公场地
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-lg bg-card p-1 border border-line" role="group" aria-label="6组测算档位">
+          <button id="btn-mode-base" class="px-3 py-1.5 text-xs font-medium rounded-md text-slate-300 hover:text-white transition-colors">6组 · 基准档</button>
+          <button id="btn-mode-target" class="px-3 py-1.5 text-xs font-medium rounded-md pill-active transition-colors">6组 · 达标+定制档</button>
+        </div>
+        <button id="btn-reset" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-line bg-card text-slate-300 hover:bg-card2 hover:text-white transition-colors flex items-center gap-1.5">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          重置默认
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- SECTION 1: 4 Core KPI Cards (6-Server Scale) -->
+    <section>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center justify-center">1</span>
+          <h2 class="text-sm sm:text-base font-semibold text-white">6 组服务器（48 卡）核心经营指标总览</h2>
+        </div>
+        <span id="header-badge" class="text-xs text-emerald-300 font-medium">当前口径：6组达标+定制档 · 48× 4090 渠道含税 · 含 ¥5,000/月场地</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- KPI 1: Total Revenue -->
+        <div class="panel p-5 border-t-2 border-t-blue-500">
+          <div class="flex justify-between items-center text-xs text-slate-400 mb-1.5">
+            <span>月度总营收 (GMV)</span>
+            <span class="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-300 text-[11px]">一般纳税人</span>
+          </div>
+          <div id="kpi-gmv" class="text-2xl font-bold text-white num">¥555,488</div>
+          <div class="mt-2.5 pt-2 border-t border-line/70 flex justify-between text-xs">
+            <span class="text-slate-400">折合年营收</span>
+            <span id="kpi-gmv-yr" class="text-blue-300 num font-medium">¥666.6 万/年</span>
+          </div>
+        </div>
+
+        <!-- KPI 2: Total HR + Office -->
+        <div class="panel p-5 border-t-2 border-t-amber-500">
+          <div class="flex justify-between items-center text-xs text-slate-400 mb-1.5">
+            <span>完整人力 + 办公场地</span>
+            <span class="text-[11px] text-amber-300">1运维+2销售</span>
+          </div>
+          <div id="kpi-hr-office" class="text-2xl font-bold text-amber-300 num">¥53,008</div>
+          <div class="mt-2.5 pt-2 border-t border-line/70 flex justify-between text-xs">
+            <span class="text-slate-400">人力占比 / 单销售月薪</span>
+            <span id="kpi-sales-pay" class="text-slate-200 num">8.6% / ~¥1.77万</span>
+          </div>
+        </div>
+
+        <!-- KPI 3: Operating CF & Payback -->
+        <div class="panel p-5 border-t-2 border-t-emerald-500">
+          <div class="flex justify-between items-center text-xs text-slate-400 mb-1.5">
+            <span>月经营现金流 (EBITDA)</span>
+            <span id="kpi-payback-pill" class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] num">9.0 个月回本</span>
+          </div>
+          <div id="kpi-cf" class="text-2xl font-bold text-emerald-400 num">+¥126,108</div>
+          <div class="mt-2.5 pt-2 border-t border-line/70 flex justify-between text-xs">
+            <span class="text-slate-400">年化净现金流入</span>
+            <span id="kpi-cf-yr" class="text-emerald-300 num font-semibold">+¥151.3 万/年</span>
+          </div>
+        </div>
+
+        <!-- KPI 4: Book Net Profit -->
+        <div class="panel p-5 border-t-2 border-t-purple-500 bg-purple-500/[0.03]">
+          <div class="flex justify-between items-center text-xs text-slate-400 mb-1.5">
+            <span>月账面净利润 (扣折旧)</span>
+            <span id="kpi-dep-tag" class="text-[11px] text-purple-300">24月折旧</span>
+          </div>
+          <div id="kpi-np" class="text-2xl font-bold text-emerald-400 num">+¥78,588</div>
+          <div class="mt-2.5 pt-2 border-t border-line/70 flex justify-between text-xs">
+            <span class="text-slate-400">年化账面净利</span>
+            <span id="kpi-np-yr" class="text-emerald-300 num font-semibold">+¥94.3 万/年</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: 4-Stage Compact Roadmap Strip -->
+    <section class="panel p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h3 class="text-xs sm:text-sm font-semibold text-white flex items-center gap-2">
+          <i data-lucide="git-branch" class="w-4 h-4 text-blue-400"></i>
+          滚动演进路径（轻启动 → 滚动扩机至 6 组，避免首日重资产豪赌）
+        </h3>
+        <span class="text-[11px] text-slate-400">仅第四阶段（6组）全面配置 3 人团队与独立办公场地</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div class="p-3 rounded-xl bg-card2/60 border border-line">
+          <div class="text-blue-300 font-semibold mb-1">一阶段 · M1–M3 纯聚合蓄客</div>
+          <div class="text-slate-400">启动资金 ¥2.5万 · 0 显卡 · 0 场地</div>
+          <div class="mt-1.5 text-slate-200 num">稳态月营收 ¥6万 · 月净利 +¥3,023</div>
+        </div>
+        <div class="p-3 rounded-xl bg-card2/60 border border-line">
+          <div class="text-amber-300 font-semibold mb-1">二阶段 · M4–M9 弹性租 8 卡</div>
+          <div class="text-slate-400">增量周转 ¥3万 · 零硬件买断</div>
+          <div class="mt-1.5 text-slate-200 num">稳态月营收 ¥8.7万 · 月净利 +¥10,268</div>
+        </div>
+        <div class="p-3 rounded-xl bg-card2/60 border border-line">
+          <div class="text-cyan-300 font-semibold mb-1">三阶段 · M10–M15 自购 2 组 16 卡</div>
+          <div class="text-slate-400">16卡硬件 ¥38万 · 1运维+1销售</div>
+          <div class="mt-1.5 text-slate-200 num">达标月营收 ¥19.2万 · 月净利 +¥2.89万</div>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/40">
+          <div class="text-emerald-300 font-semibold mb-1">四阶段 · 终局 6 组 48 卡（本页主测算）</div>
+          <div id="strip-s4-capex" class="text-slate-300">48卡硬件 ¥114万 · 1运维+2销售+场地</div>
+          <div id="strip-s4-profit" class="mt-1.5 text-emerald-300 font-semibold num">月营收 ¥55.5万 · 月净利 +¥7.86万</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: 48-Card Hardware & Startup Capital + 6 Core Sliders -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left: Hardware Presets + Capital & Commission Rules -->
+      <div class="lg:col-span-7 panel p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold flex items-center justify-center">2</span>
+            <h2 class="text-sm sm:text-base font-semibold text-white">6 组（48 卡）硬件方案与落地总资金</h2>
+          </div>
+          <span class="text-xs text-slate-400">含 +20% 双路整机外围</span>
+        </div>
+
+        <!-- 3 Hardware Preset Cards -->
+        <div id="gpu-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Capital Breakdown Box -->
+        <div class="p-4 rounded-xl bg-card2/60 border border-line space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-200">6 组全口径落地资金拆解（含办公开办费）</span>
+            <span id="cap-total-label" class="text-sm font-bold text-white num">总落地资金：¥1,361,480</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+            <div class="p-2.5 rounded-lg bg-card border border-line/80">
+              <div class="text-slate-400 text-[11px]">48卡硬件整机</div>
+              <div id="cap-hw" class="text-sm font-bold text-emerald-300 num mt-0.5">¥1,140,480</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-card border border-line/80">
+              <div class="text-slate-400 text-[11px]">3个10kW柜押付</div>
+              <div id="cap-colo" class="text-sm font-bold text-blue-300 num mt-0.5">¥96,000</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-card border border-line/80">
+              <div class="text-slate-400 text-[11px]">上游API周转池</div>
+              <div class="text-sm font-bold text-slate-200 num mt-0.5">¥100,000</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-card border border-line/80">
+              <div class="text-slate-400 text-[11px]">场地押付+开办</div>
+              <div id="cap-office-init" class="text-sm font-bold text-amber-300 num mt-0.5">¥25,000</div>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-line/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-slate-400">48 卡含税专票（13%）自带进项抵扣额度：</span>
+            <span id="cap-vat-credit" class="text-emerald-400 font-semibold num">¥131,206（可抵免前 6–8 个月增值税）</span>
+          </div>
+        </div>
+
+        <!-- Locked Sales Commission Rules Pill Bar -->
+        <div class="p-3.5 rounded-xl bg-blue-500/[0.06] border border-blue-500/25">
+          <div class="text-xs font-semibold text-blue-300 mb-2 flex items-center gap-1.5">
+            <i data-lucide="award" class="w-3.5 h-3.5"></i>
+            已锁定销售阶梯提成规则（替代原 3.5% 推广返佣，无重复扣减）
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+            <div class="px-2.5 py-1.5 rounded-lg bg-card/80 border border-line/70 flex justify-between">
+              <span class="text-slate-400">自有新客首单</span><span class="text-emerald-300 font-bold num">12%</span>
+            </div>
+            <div class="px-2.5 py-1.5 rounded-lg bg-card/80 border border-line/70 flex justify-between">
+              <span class="text-slate-400">自有老客续费</span><span class="text-blue-300 font-bold num">6%</span>
+            </div>
+            <div class="px-2.5 py-1.5 rounded-lg bg-card/80 border border-line/70 flex justify-between">
+              <span class="text-slate-400">中转闭源流水</span><span class="text-slate-300 font-bold num">1%</span>
+            </div>
+            <div class="px-2.5 py-1.5 rounded-lg bg-card/80 border border-line/70 flex justify-between">
+              <span class="text-slate-400">行业定制年单</span><span class="text-amber-300 font-bold num">15%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: 6 Essential Sliders + 2 Toggles -->
+      <div class="lg:col-span-5 panel p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-400"></i>
+            核心参数实时微调
+          </h3>
+          <span class="text-[11px] text-slate-400">拖动联动全页损益与图表</span>
+        </div>
+
+        <!-- 2 Toggles -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-2.5 rounded-lg bg-card2/70 border border-line">
+            <div class="text-[11px] text-slate-400 mb-1.5">48卡硬件折旧口径</div>
+            <div class="grid grid-cols-2 gap-1">
+              <button id="btn-dep-24" class="py-1 text-[11px] rounded font-medium pill-active">24月/0残值</button>
+              <button id="btn-dep-36" class="py-1 text-[11px] rounded font-medium text-slate-300 hover:text-white">36月/15%</button>
+            </div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-card2/70 border border-line">
+            <div class="text-[11px] text-slate-400 mb-1.5">增值税测算口径</div>
+            <div class="grid grid-cols-2 gap-1">
+              <button id="btn-tax-gen" class="py-1 text-[11px] rounded font-medium pill-active">一般纳税人</button>
+              <button id="btn-tax-credit" class="py-1 text-[11px] rounded font-medium text-slate-300 hover:text-white">进项抵扣期</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 Sliders -->
+        <div class="space-y-3 pt-1">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300">1. 单卡实际采购价（RMB）</span>
+              <span id="v-card" class="num text-emerald-300 font-semibold">¥19,800</span>
+            </div>
+            <input id="sl-card" type="range" min="7000" max="28000" step="200" value="19800" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300">2. 杭州办公场地月成本（含物业水电）</span>
+              <span id="v-office" class="num text-amber-300 font-semibold">¥5,000/月</span>
+            </div>
+            <input id="sl-office" type="range" min="0" max="15000" step="500" value="5000" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300">3. 3 个 10kW 高密机柜月租合计</span>
+              <span id="v-colo" class="num text-blue-300 font-semibold">¥24,000/月</span>
+            </div>
+            <input id="sl-colo" type="range" min="18000" max="36000" step="1000" value="24000" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300">4. 自有 48 卡产线达产率（基准=100%）</span>
+              <span id="v-scale" class="num text-emerald-300 font-semibold">125%</span>
+            </div>
+            <input id="sl-scale" type="range" min="70" max="160" step="5" value="125" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300">5. 月均行业定制 / 私有化年费大单</span>
+              <span id="v-custom" class="num text-purple-300 font-semibold">¥30,000/月</span>
+            </div>
+            <input id="sl-custom" type="range" min="0" max="80000" step="5000" value="30000" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300">6. 固定底薪+社保（1运维 + 2销售）</span>
+              <span id="v-fixedhr" class="num text-slate-200 font-semibold">¥27,000/月</span>
+            </div>
+            <input id="sl-fixedhr" type="range" min="18000" max="45000" step="1000" value="27000" class="w-full" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: 2 Clean Executive Charts -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="panel p-5">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold flex items-center justify-center">3</span>
+          <h3 class="text-sm sm:text-base font-semibold text-white">6 组月度「营收 · 成本拆解 · 利润」结构</h3>
+        </div>
+        <p class="text-xs text-slate-400 mb-4">直观拆解上游采购/税费、完整人力（底薪+提成）、机房+场地、折旧与净利</p>
+        <div class="relative h-72">
+          <canvas id="chart-breakdown"></canvas>
+        </div>
+      </div>
+
+      <div class="panel p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+          <h3 class="text-sm sm:text-base font-semibold text-white">6 组（48 卡）24 个月累计现金流回本曲线</h3>
+          <span id="chart-pb-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 num">预计 9.0 个月回本</span>
+        </div>
+        <p class="text-xs text-slate-400 mb-4">对比「一般纳税人常规期」与「叠加首年 ¥13.1 万专票进项抵扣」两条真实回本轨迹</p>
+        <div class="relative h-72">
+          <canvas id="chart-payback"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: Full Consolidated P&L + HR Commission Table -->
+    <section class="panel p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-purple-500/20 text-purple-300 text-xs font-bold flex items-center justify-center">4</span>
+          <h2 class="text-sm sm:text-base font-semibold text-white">6 组服务器全口径合并损益与人力成本明细表（元/月）</h2>
+        </div>
+        <span class="text-xs text-slate-400">右侧高亮列实时响应滑块调整，方便与基准/达标档直接核对</span>
+      </div>
+      <div class="overflow-x-auto table-scroll">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-line text-slate-400">
+              <th class="py-2.5 px-3 font-medium">财务科目</th>
+              <th class="py-2.5 px-3 font-medium text-right text-blue-300">6组 · 基准档<br>（无定制大单）</th>
+              <th class="py-2.5 px-3 font-medium text-right text-emerald-300">6组 · 达标+定制档<br>（推荐目标）</th>
+              <th class="py-2.5 px-3 font-medium text-right text-amber-300 bg-amber-500/10 rounded-t-lg">当前实时自定义</th>
+              <th class="py-2.5 px-3 font-medium">计算口径与明细备注</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-full" class="divide-y divide-line/60">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="space-y-4 pb-8">
+      <div class="panel p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t-2 border-t-emerald-500/70">
+        <div>
+          <div class="text-base font-semibold text-white">商务合作与算力落地咨询</div>
+          <p class="text-sm text-slate-400 mt-1">6 组 48 卡集群部署、机柜资源对接与行业定制合作，欢迎直接联系</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" class="copy-wechat-btn inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 hover:text-white transition-colors text-sm sm:text-base font-medium cursor-pointer" data-wechat="7666000" title="点击复制微信号 7666000">
+            <i data-lucide="message-circle" class="w-5 h-5 shrink-0"></i>
+            <span>微信 <strong class="num text-base sm:text-lg font-bold text-white tracking-wide">7666000</strong></span>
+            <span class="copy-hint text-xs sm:text-sm text-emerald-300/90">（点击复制）</span>
+          </button>
+          <a href="tel:13456777577" class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-blue-500/15 border border-blue-500/40 text-blue-300 hover:bg-blue-500/25 hover:text-white transition-colors text-sm sm:text-base font-medium" title="点击拨打联系电话 13456777577">
+            <i data-lucide="phone" class="w-5 h-5 shrink-0"></i>
+            <span>联系电话 <strong class="num text-base sm:text-lg font-bold text-white tracking-wide">13456777577</strong></span>
+            <span class="text-xs sm:text-sm text-blue-300/90">（点击拨打）</span>
+          </a>
+        </div>
+      </div>
+      <div class="text-center text-[11px] text-slate-500">
+        数据基准：2026年12月浙江/杭州合规口径 · 6组48卡规模化测算（含 1 运维 + 2 销售阶梯提成及 ¥5,000/月办公场地）
+      </div>
+    </footer>
+  </main>
+
+  <!-- Copy Toast -->
+  <div id="copy-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-medium shadow-lg border border-emerald-400/40 flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+    <span id="copy-toast-text">已复制微信号：7666000</span>
+  </div>
+
+  <script>
+    const GPU_PRESETS = [
+      { id: '4090_sz', name: '48× RTX 4090 24G', sub: '渠道全新含税 (主推)', badge: '性价比主推', cardRmb: 19800, vram: 1152, maintRate: 0.065, scaleAdj: 1.0 },
+      { id: '4090_48g', name: '48× RTX 4090 48G', sub: '涡轮魔改大显存', badge: '超大显存', cardRmb: 23250, vram: 2304, maintRate: 0.085, scaleAdj: 1.12 },
+      { id: '3090_used', name: '48× RTX 3090 24G', sub: '严选二手涡轮', badge: '极致低投入', cardRmb: 9000, vram: 1152, maintRate: 0.10, scaleAdj: 0.80 }
+    ];
+
+    const state = {
+      mode: 'target', // 'base' | 'target'
+      gpuId: '4090_sz',
+      cardRmb: 19800,
+      maintRate: 0.065,
+      officeFee: 5000,
+      coloFee: 24000,
+      ownScale: 125, // % of 6-server base own rev (132,390)
+      customGmv: 30000,
+      fixedHr: 27000,
+      relayGmv: 360000,
+      newRatio: 0.30,
+      depMode: '24m_0',
+      taxMode: 'general' // 'general' | 'credit'
+    };
+
+    function compute6Group(cfg) {
+      const capex = cfg.cardRmb * 48 * 1.20;
+      const hwVatCredit = (capex / 1.13) * 0.13;
+      const coloInit = cfg.coloFee * 4;
+      const officeInit = cfg.officeFee > 0 ? cfg.officeFee * 4 + 5000 : 0;
+      const totalStartup = capex + coloInit + 100000 + officeInit;
+
+      const baseOwn48 = 132390; // 3x of 2-server 44,130
+      const ownGmv = baseOwn48 * (cfg.ownScale / 100);
+      const gmv = cfg.relayGmv + ownGmv + cfg.customGmv;
+
+      const relayCost = cfg.relayGmv / 1.15;
+      const outVat = (gmv / 1.06) * 0.06;
+      const inVat = ((cfg.coloFee + 6000) + relayCost * 0.5) / 1.06 * 0.06;
+      const stdVat = Math.max(0, outVat - inVat);
+      const vat = cfg.taxMode === 'credit' ? 0 : stdVat;
+
+      const payFee = gmv * 0.006;
+      const overflow = (ownGmv + cfg.customGmv) * 0.015;
+      const nonHrVar = relayCost + vat + payFee + overflow;
+      const grossBeforeHr = gmv - nonHrVar;
+
+      // Locked Commission Rules: 12% new, 6% renewal, 1% relay, 15% custom
+      const ownNew = ownGmv * cfg.newRatio;
+      const ownRen = ownGmv * (1 - cfg.newRatio);
+      const commNew = ownNew * 0.12;
+      const commRen = ownRen * 0.06;
+      const commRelay = cfg.relayGmv * 0.01;
+      const commCustom = cfg.customGmv * 0.15;
+      const totalComm = commNew + commRen + commRelay + commCustom;
+      const totalHr = cfg.fixedHr + totalComm;
+
+      const netFee = 6000;
+      const maintFee = (capex * cfg.maintRate) / 12;
+      const infraFixed = cfg.coloFee + netFee + maintFee;
+      const totalFixedWithOffice = infraFixed + cfg.officeFee;
+
+      const cf = grossBeforeHr - totalHr - totalFixedWithOffice;
+      const cfWithCredit = cf + (cfg.taxMode === 'credit' ? 0 : stdVat);
+      const dep24 = capex / 24;
+      const dep36 = (capex * 0.85) / 36;
+      const dep = cfg.depMode === '24m_0' ? dep24 : dep36;
+      const np = cf - dep;
+      const payback = cf > 0 ? capex / cf : null;
+
+      // Per-sales pre-tax income estimate (2 sales, assume 1/3 of fixedHr is ops, 2/3 is 2 sales, minus 1800 company social security each)
+      const perSalesFixed = (cfg.fixedHr * (2 / 3)) / 2;
+      const perSalesComm = totalComm / 2;
+      const perSalesPretax = Math.max(0, perSalesFixed - 1800) + perSalesComm;
+
+      // 24-month cumulative cashflow curves (Standard General Tax vs With Initial 13% Hardware VAT Credit)
+      const curveStd = [];
+      const curveCredit = [];
+      let cStd = -capex;
+      let cCred = -capex;
+      let remCredit = hwVatCredit;
+
+      for (let m = 1; m <= 24; m++) {
+        const stdCfMonth = grossBeforeHr + (cfg.taxMode === 'credit' ? -stdVat : 0) - totalHr - totalFixedWithOffice;
+        cStd += stdCfMonth;
+        curveStd.push(Math.round(cStd));
+
+        const vatSaved = Math.min(remCredit, stdVat);
+        remCredit -= vatSaved;
+        cCred += stdCfMonth + vatSaved;
+        curveCredit.push(Math.round(cCred));
+      }
+
+      return {
+        capex, hwVatCredit, coloInit, officeInit, totalStartup,
+        ownGmv, ownNew, ownRen, gmv, relayGmv: cfg.relayGmv, customGmv: cfg.customGmv,
+        relayCost, vat, stdVat, payFee, overflow, nonHrVar, grossBeforeHr,
+        fixedHr: cfg.fixedHr, commNew, commRen, commRelay, commCustom, totalComm, totalHr,
+        coloFee: cfg.coloFee, netFee, maintFee, infraFixed, officeFee: cfg.officeFee, totalFixedWithOffice,
+        cf, dep, dep24, dep36, np, payback, perSalesComm, perSalesPretax,
+        curveStd, curveCredit
+      };
+    }
+
+    function fmtY(n, sign = false) {
+      if (!isFinite(n)) return '—';
+      const abs = Math.round(Math.abs(n)).toLocaleString('zh-CN');
+      if (n < -0.5) return `-¥${abs}`;
+      if (sign && n > 0.5) return `+¥${abs}`;
+      return `¥${abs}`;
+    }
+
+    function fmtWan(n, sign = false) {
+      if (!isFinite(n)) return '—';
+      const w = (Math.abs(n) / 10000).toFixed(1);
+      if (n < -0.5) return `-¥${w} 万`;
+      if (sign && n > 0.5) return `+¥${w} 万`;
+      return `¥${w} 万`;
+    }
+
+    let chartBreakdown = null;
+    let chartPayback = null;
+
+    function initCharts() {
+      Chart.defaults.color = '#94A3B8';
+      Chart.defaults.borderColor = '#263146';
+
+      chartBreakdown = new Chart(document.getElementById('chart-breakdown').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['月总营收', '上游与税费', '完整人力', '机房+场地', '月度折旧', '经营现金流', '账面净利'],
+          datasets: [{
+            label: '金额 (元/月)',
+            data: [],
+            backgroundColor: ['#3B82F6', '#F43F5E', '#F59E0B', '#FB7185', '#991B1B', '#10B981', '#8B5CF6'],
+            borderRadius: 6,
+            maxBarThickness: 38
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#131822', borderColor: '#334155', borderWidth: 1,
+              callbacks: { label: (ctx) => fmtY(ctx.parsed.y, true) }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+            y: {
+              grid: { color: 'rgba(38,49,70,0.45)' },
+              ticks: { callback: (v) => (v >= 0 ? '¥' : '-¥') + (Math.abs(v) / 10000).toFixed(0) + '万' }
+            }
+          }
+        }
+      });
+
+      chartPayback = new Chart(document.getElementById('chart-payback').getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: Array.from({ length: 24 }, (_, i) => `M${i + 1}`),
+          datasets: [
+            {
+              label: '叠加 ¥13.1万硬件进项抵扣 (实际回本更快)',
+              data: [],
+              borderColor: '#10B981',
+              backgroundColor: 'rgba(16, 185, 129, 0.12)',
+              borderWidth: 2.5,
+              tension: 0.2,
+              pointRadius: 2.5,
+              fill: true
+            },
+            {
+              label: '常规一般纳税人稳态轨迹 (保守口径)',
+              data: [],
+              borderColor: '#3B82F6',
+              backgroundColor: 'transparent',
+              borderWidth: 2,
+              borderDash: [5, 4],
+              tension: 0.2,
+              pointRadius: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
+            tooltip: {
+              backgroundColor: '#131822', borderColor: '#334155', borderWidth: 1,
+              callbacks: { label: (ctx) => `${ctx.dataset.label}: ${fmtY(ctx.parsed.y, true)}` }
+            }
+          },
+          scales: {
+            x: { grid: { color: 'rgba(38,49,70,0.35)' } },
+            y: {
+              grid: {
+                color: (ctx) => ctx.tick && ctx.tick.value === 0 ? 'rgba(248,250,252,0.45)' : 'rgba(38,49,70,0.45)',
+                lineWidth: (ctx) => ctx.tick && ctx.tick.value === 0 ? 1.5 : 1
+              },
+              ticks: { callback: (v) => (v >= 0 ? '¥' : '-¥') + (Math.abs(v) / 10000).toFixed(0) + '万' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderGpuGrid() {
+      const grid = document.getElementById('gpu-grid');
+      grid.innerHTML = GPU_PRESETS.map((g) => {
+        const cap = Math.round(g.cardRmb * 48 * 1.20);
+        const active = state.gpuId === g.id;
+        return `
+          <button data-gid="${g.id}" class="gpu-btn text-left p-3.5 rounded-xl border border-line bg-card2/50 hover:border-emerald-500/50 transition-all ${active ? 'gpu-active' : ''}">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-medium">${g.badge}</span>
+              <span class="text-[11px] text-slate-400 num">${g.vram}GB</span>
+            </div>
+            <div class="text-xs font-bold text-white">${g.name}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${g.sub}</div>
+            <div class="mt-2.5 pt-2 border-t border-line/60 flex justify-between text-xs num">
+              <span class="text-slate-400 font-sans">48卡整机</span>
+              <span class="text-emerald-300 font-semibold">${fmtWan(cap)}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.gpu-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const g = GPU_PRESETS.find((x) => x.id === btn.dataset.gid);
+          if (!g) return;
+          state.gpuId = g.id;
+          state.cardRmb = g.cardRmb;
+          state.maintRate = g.maintRate;
+          renderAll();
+        });
+      });
+    }
+
+    function renderAll() {
+      renderGpuGrid();
+      const d = compute6Group(state);
+      const gpuObj = GPU_PRESETS.find((x) => x.id === state.gpuId) || GPU_PRESETS[0];
+
+      // Sync mode buttons
+      document.getElementById('btn-mode-base').className = `px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${state.mode === 'base' ? 'pill-active' : 'text-slate-300 hover:text-white'}`;
+      document.getElementById('btn-mode-target').className = `px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${state.mode === 'target' ? 'pill-active' : 'text-slate-300 hover:text-white'}`;
+
+      document.getElementById('btn-dep-24').className = `py-1 text-[11px] rounded font-medium ${state.depMode === '24m_0' ? 'pill-active' : 'text-slate-300 hover:text-white'}`;
+      document.getElementById('btn-dep-36').className = `py-1 text-[11px] rounded font-medium ${state.depMode === '36m_15' ? 'pill-active' : 'text-slate-300 hover:text-white'}`;
+      document.getElementById('btn-tax-gen').className = `py-1 text-[11px] rounded font-medium ${state.taxMode === 'general' ? 'pill-active' : 'text-slate-300 hover:text-white'}`;
+      document.getElementById('btn-tax-credit').className = `py-1 text-[11px] rounded font-medium ${state.taxMode === 'credit' ? 'pill-active' : 'text-slate-300 hover:text-white'}`;
+
+      // Sync sliders
+      document.getElementById('sl-card').value = state.cardRmb;
+      document.getElementById('v-card').textContent = fmtY(state.cardRmb);
+      document.getElementById('sl-office').value = state.officeFee;
+      document.getElementById('v-office').textContent = `${fmtY(state.officeFee)}/月`;
+      document.getElementById('sl-colo').value = state.coloFee;
+      document.getElementById('v-colo').textContent = `${fmtY(state.coloFee)}/月`;
+      document.getElementById('sl-scale').value = state.ownScale;
+      document.getElementById('v-scale').textContent = `${state.ownScale}%`;
+      document.getElementById('sl-custom').value = state.customGmv;
+      document.getElementById('v-custom').textContent = `${fmtY(state.customGmv)}/月`;
+      document.getElementById('sl-fixedhr').value = state.fixedHr;
+      document.getElementById('v-fixedhr').textContent = `${fmtY(state.fixedHr)}/月`;
+
+      // Header badge
+      document.getElementById('header-badge').textContent = `当前口径：${state.mode === 'base' ? '6组基准档' : '6组达标+定制档'} · ${gpuObj.name} · 含 ${fmtY(state.officeFee)}/月场地`;
+
+      // KPIs
+      document.getElementById('kpi-gmv').textContent = fmtY(d.gmv);
+      document.getElementById('kpi-gmv-yr').textContent = `${fmtWan(d.gmv * 12)}/年`;
+
+      document.getElementById('kpi-hr-office').textContent = fmtY(d.totalHr + d.officeFee);
+      const hrPct = d.gmv > 0 ? ((d.totalHr / d.gmv) * 100).toFixed(1) : '0.0';
+      document.getElementById('kpi-sales-pay').textContent = `${hrPct}% / ~${fmtWan(d.perSalesPretax)}`;
+
+      document.getElementById('kpi-cf').textContent = fmtY(d.cf, true);
+      document.getElementById('kpi-cf').className = `text-2xl font-bold num ${d.cf >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      document.getElementById('kpi-cf-yr').textContent = `${fmtWan(d.cf * 12, true)}/年`;
+      const pbText = (d.payback && d.payback <= 60) ? `${d.payback.toFixed(1)} 个月回本` : '无法回本';
+      document.getElementById('kpi-payback-pill').textContent = pbText;
+      document.getElementById('chart-pb-badge').textContent = `常规预计 ${pbText}`;
+
+      document.getElementById('kpi-dep-tag').textContent = state.depMode === '24m_0' ? '24月折旧' : '36月/15%残值';
+      document.getElementById('kpi-np').textContent = fmtY(d.np, true);
+      document.getElementById('kpi-np').className = `text-2xl font-bold num ${d.np >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      document.getElementById('kpi-np-yr').textContent = `${fmtWan(d.np * 12, true)}/年`;
+
+      // Stage 4 strip
+      document.getElementById('strip-s4-capex').textContent = `48卡硬件 ${fmtWan(d.capex)} · 1运维+2销售+场地`;
+      document.getElementById('strip-s4-profit').textContent = `月营收 ${fmtWan(d.gmv)} · 月净利 ${fmtWan(d.np, true)}`;
+
+      // Capital Box
+      document.getElementById('cap-total-label').textContent = `总落地资金：${fmtY(d.totalStartup)}`;
+      document.getElementById('cap-hw').textContent = fmtY(d.capex);
+      document.getElementById('cap-colo').textContent = fmtY(d.coloInit);
+      document.getElementById('cap-office-init').textContent = fmtY(d.officeInit);
+      const creditMonths = d.stdVat > 0 ? (d.hwVatCredit / d.stdVat).toFixed(1) : '—';
+      document.getElementById('cap-vat-credit').textContent = `${fmtY(d.hwVatCredit)}（约可抵免前 ${creditMonths} 个月增值税）`;
+
+      // Charts
+      chartBreakdown.data.datasets[0].data = [
+        Math.round(d.gmv),
+        -Math.round(d.nonHrVar),
+        -Math.round(d.totalHr),
+        -Math.round(d.totalFixedWithOffice),
+        -Math.round(d.dep),
+        Math.round(d.cf),
+        Math.round(d.np)
+      ];
+      chartBreakdown.update();
+
+      chartPayback.data.datasets[0].data = d.curveCredit;
+      chartPayback.data.datasets[1].data = d.curveStd;
+      chartPayback.update();
+
+      // Static reference columns for Table (both with ¥5,000 office)
+      const refBase = compute6Group({ ...state, cardRmb: 19800, maintRate: 0.065, officeFee: 5000, coloFee: 24000, ownScale: 100, customGmv: 0, fixedHr: 27000, relayGmv: 300000, newRatio: 0.25, depMode: state.depMode, taxMode: 'general' });
+      const refTarget = compute6Group({ ...state, cardRmb: 19800, maintRate: 0.065, officeFee: 5000, coloFee: 24000, ownScale: 125, customGmv: 30000, fixedHr: 27000, relayGmv: 360000, newRatio: 0.30, depMode: state.depMode, taxMode: 'general' });
+
+      const rows = [
+        { name: '一、月度总营收（GMV）', b: refBase.gmv, t: refTarget.gmv, c: d.gmv, bold: true, note: '中转引流 + 自有48卡产线 + 行业定制年单' },
+        { name: '↳ 中转闭源 API 流水（1.15x）', b: refBase.relayGmv, t: refTarget.relayGmv, c: d.relayGmv, sub: true, note: '引流获客池（提成按 1%）' },
+        { name: '↳ 自有 48 卡高毛利产线', b: refBase.ownGmv, t: refTarget.ownGmv, c: d.ownGmv, sub: true, note: '32B LoRA + 14B Agent + PaddleOCR + Flux' },
+        { name: '↳ 行业定制 / 私有化年费大单', b: refBase.customGmv, t: refTarget.customGmv, c: d.customGmv, sub: true, note: '浙江电商/财税年单（提成按 15%）' },
+        { name: '二、非人力直接变动成本', b: -refBase.nonHrVar, t: -refTarget.nonHrVar, c: -d.nonHrVar, bold: true, neg: true, note: '上游采购 + 增值税 + 0.6%支付 + 1.5%溢流' },
+        { name: '↳ 中转上游采购成本', b: -refBase.relayCost, t: -refTarget.relayCost, c: -d.relayCost, sub: true, neg: true, note: '中转流水 ÷ 1.15' },
+        { name: '↳ 增值税（一般纳税人 6% 抵扣后）', b: -refBase.vat, t: -refTarget.vat, c: -d.vat, sub: true, neg: true, note: '切换上方「进项抵扣期」可看前 6–8 月免税效果' },
+        { name: '↳ 支付通道 (0.6%) + 算力溢流 (1.5%)', b: -(refBase.payFee + refBase.overflow), t: -(refTarget.payFee + refTarget.overflow), c: -(d.payFee + d.overflow), sub: true, neg: true, note: '微信/支付宝官方直连 + 峰值弹性缓冲' },
+        { name: '三、税后业务毛利（人力前）', b: refBase.grossBeforeHr, t: refTarget.grossBeforeHr, c: d.grossBeforeHr, bold: true, hl: true, note: '用于覆盖人力、机房、办公场地与折旧' },
+        { name: '四、完整人力成本合计', b: -refBase.totalHr, t: -refTarget.totalHr, c: -d.totalHr, bold: true, neg: true, note: '1 运维 + 2 销售底薪社保 + 阶梯提成' },
+        { name: '↳ 固定底薪 + 社保（3人）', b: -refBase.fixedHr, t: -refTarget.fixedHr, c: -d.fixedHr, sub: true, neg: true, note: '1运维 ¥9,000 + 2销售 ¥18,000' },
+        { name: '↳ 销售阶梯提成（12%/6%/1%/15%）', b: -refBase.totalComm, t: -refTarget.totalComm, c: -d.totalComm, sub: true, neg: true, note: '已替代原 3.5% 推广返佣，无重复扣减' },
+        { name: '五、机房与办公场地固定开支', b: -refBase.totalFixedWithOffice, t: -refTarget.totalFixedWithOffice, c: -d.totalFixedWithOffice, bold: true, neg: true, note: '3个10kW柜 + BGP网络 + 维保 + 杭州场地' },
+        { name: '↳ 机柜托管 + BGP防攻击 + 维保金', b: -refBase.infraFixed, t: -refTarget.infraFixed, c: -d.infraFixed, sub: true, neg: true, note: '3个高密柜 + BGP ¥6,000 + 年化维保金' },
+        { name: '↳ 杭州办公场地（含物业水电网）', b: -refBase.officeFee, t: -refTarget.officeFee, c: -d.officeFee, sub: true, neg: true, note: '默认 ¥5,000/月（支持上方滑块调节）' },
+        { name: '六、月经营现金流（EBITDA）', b: refBase.cf, t: refTarget.cf, c: d.cf, bold: true, hl: true, note: '扣除全部现金成本后的月度净现金流入' },
+        { name: '↳ 减：48 卡硬件直线折旧', b: -refBase.dep, t: -refTarget.dep, c: -d.dep, sub: true, neg: true, note: state.depMode === '24m_0' ? '24个月直线折旧（0残值）' : '36个月直线折旧（15%残值）' },
+        { name: '七、月账面净利润', b: refBase.np, t: refTarget.np, c: d.np, bold: true, hl: true, note: '扣除硬件折旧后的真实净利润' },
+        { name: '折合年化账面净利润', b: refBase.np * 12, t: refTarget.np * 12, c: d.np * 12, bold: true, hl: true, note: '稳态 × 12 个月折算' }
+      ];
+
+      document.getElementById('tbody-full').innerHTML = rows.map((r) => {
+        const col = (v) => {
+          if (r.neg && v < 0) return 'text-rose-400/90';
+          if (r.hl && v > 0) return 'text-emerald-400';
+          if (r.hl && v < 0) return 'text-rose-400';
+          return 'text-slate-200';
+        };
+        return `
+          <tr class="${r.hl ? 'bg-card2/50' : 'hover:bg-card2/30'}">
+            <td class="py-2 px-3 whitespace-nowrap ${r.bold ? 'font-semibold text-white' : r.sub ? 'pl-6 text-slate-400' : 'text-slate-300'}">${r.name}</td>
+            <td class="py-2 px-3 text-right num ${col(r.b)}">${fmtY(r.b, r.hl)}</td>
+            <td class="py-2 px-3 text-right num ${col(r.t)}">${fmtY(r.t, r.hl)}</td>
+            <td class="py-2 px-3 text-right num font-semibold bg-amber-500/[0.06] ${col(r.c)}">${fmtY(r.c, r.hl)}</td>
+            <td class="py-2 px-3 text-slate-400">${r.note}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function applyMode(m) {
+      state.mode = m;
+      if (m === 'base') {
+        state.ownScale = 100;
+        state.customGmv = 0;
+        state.relayGmv = 300000;
+        state.newRatio = 0.25;
+      } else {
+        state.ownScale = 125;
+        state.customGmv = 30000;
+        state.relayGmv = 360000;
+        state.newRatio = 0.30;
+      }
+      renderAll();
+    }
+
+    function bindEvents() {
+      document.getElementById('btn-mode-base').addEventListener('click', () => applyMode('base'));
+      document.getElementById('btn-mode-target').addEventListener('click', () => applyMode('target'));
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        state.gpuId = '4090_sz';
+        state.cardRmb = 19800;
+        state.maintRate = 0.065;
+        state.officeFee = 5000;
+        state.coloFee = 24000;
+        state.fixedHr = 27000;
+        state.depMode = '24m_0';
+        state.taxMode = 'general';
+        applyMode('target');
+      });
+
+      document.getElementById('btn-dep-24').addEventListener('click', () => { state.depMode = '24m_0'; renderAll(); });
+      document.getElementById('btn-dep-36').addEventListener('click', () => { state.depMode = '36m_15'; renderAll(); });
+      document.getElementById('btn-tax-gen').addEventListener('click', () => { state.taxMode = 'general'; renderAll(); });
+      document.getElementById('btn-tax-credit').addEventListener('click', () => { state.taxMode = 'credit'; renderAll(); });
+
+      document.getElementById('sl-card').addEventListener('input', (e) => { state.cardRmb = parseFloat(e.target.value); renderAll(); });
+      document.getElementById('sl-office').addEventListener('input', (e) => { state.officeFee = parseFloat(e.target.value); renderAll(); });
+      document.getElementById('sl-colo').addEventListener('input', (e) => { state.coloFee = parseFloat(e.target.value); renderAll(); });
+      document.getElementById('sl-scale').addEventListener('input', (e) => { state.ownScale = parseFloat(e.target.value); renderAll(); });
+      document.getElementById('sl-custom').addEventListener('input', (e) => { state.customGmv = parseFloat(e.target.value); renderAll(); });
+      document.getElementById('sl-fixedhr').addEventListener('input', (e) => { state.fixedHr = parseFloat(e.target.value); renderAll(); });
+
+      let toastTimer = null;
+      const showCopyToast = (msg) => {
+        const toast = document.getElementById('copy-toast');
+        const txt = document.getElementById('copy-toast-text');
+        if (!toast || !txt) return;
+        txt.textContent = msg;
+        toast.classList.remove('opacity-0');
+        toast.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100');
+          toast.classList.add('opacity-0');
+        }, 2200);
+      };
+
+      const copyText = async (text) => {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (e) {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch (e) {
+          return false;
+        }
+      };
+
+      document.querySelectorAll('.copy-wechat-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const wx = btn.dataset.wechat || '7666000';
+          const ok = await copyText(wx);
+          const hint = btn.querySelector('.copy-hint');
+          if (hint) {
+            hint.textContent = ok ? '（已复制）' : '（请手动复制）';
+            setTimeout(() => { hint.textContent = '（点击复制）'; }, 2000);
+          }
+          showCopyToast(ok ? `已复制微信号：${wx}` : `请手动复制微信号：${wx}`);
+        });
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      initCharts();
+      bindEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
